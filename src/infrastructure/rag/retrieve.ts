@@ -7,9 +7,13 @@ export async function retrieveContext(query: string, userId: string) {
     .aggregate([
       {
         $vectorSearch: {
+          index: "memory_index",
           queryVector: embedding,
           path: "embedding",
-          filter: { userId },
+          filter: { userId,
+             importance: { $gte: Number(process.env.MEMORY_THRESHOLD) }
+           },
+          numCandidates: 100,
           limit: 5
         }
       }

@@ -3,11 +3,24 @@ import { saveMemory } from "../infrastructure/db/mongo";
 
 export async function rememberFacts(userId: string, userMessage: string, llmResponse: any) {
   const realFacts = `
-Extract any persistent user facts from this exchange:
-User: ${userMessage}
-Bot: ${llmResponse.reply}
+  You are a memory extraction system.
 
-Only store as JSON list of simple facts.
+From the conversation below, extract long-term user facts.
+
+Rules:
+- Only extract facts useful in future conversations
+- Ignore greetings, questions, and temporary info
+- Each fact must be atomic and concise
+- Assign an importance score from 0 to 10
+
+Return ONLY valid JSON:
+[
+  { "fact": "string", "importance": number }
+]
+
+Conversation:
+User: ${userMessage}
+Assistant: ${llmResponse.reply}
 `;
 
   const result = await openai.chat.completions.create({
@@ -19,6 +32,8 @@ Only store as JSON list of simple facts.
   const facts = JSON.parse(result.choices[0].message?.content || "[]");
 
   for (const fact of facts) {
+     if (fact.importance >= Number(process.env.MEMORY_THRESHOLD)) {
     await saveMemory(userId, fact);
+     }
   }
 }

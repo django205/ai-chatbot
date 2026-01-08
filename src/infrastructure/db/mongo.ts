@@ -14,7 +14,8 @@ interface Conversation {
 
 interface Memory {
   userId: string;
-  text: string;
+  fact: string;
+  importance: number;
   embedding: number[];
   createdAt: Date;
 }
@@ -44,12 +45,13 @@ export async function getConversationHistory(userId: string) {
   return doc?.messages || [];
 }
 
-export async function saveMemory(userId: string, text: string) {
-  const embedding = await embed(text);
+export async function saveMemory(userId: string, fact: any) {
+  const embedding = await embed(fact.fact);
 
   await memories().insertOne({
     userId,
-    text,
+    fact: fact.fact,
+    importance: fact.importance,
     embedding: embedding,
     createdAt: new Date()
   });
