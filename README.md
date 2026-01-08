@@ -13,6 +13,33 @@ This project demonstrates a production-ready chatbot backend using:
 - Clean architecture (API / Application / Domain / Infra)
 - Easily extensible for agents, tools, RBAC
 
+## MongoDB Vector Index Setup
+
+Before running, create the `memory_index` on your `memories` collection with the following mapping:
+
+```json
+{
+  "fields": [
+    {
+      "numDimensions": 768,
+      "path": "embedding",
+      "similarity": "cosine",
+      "type": "vector"
+    },
+    {
+      "path": "userId",
+      "type": "filter"
+    },
+    {
+      "path": "importance",
+      "type": "filter"
+    }
+  ]
+}
+```
+
+Refer to [MongoDB Atlas documentation](https://www.mongodb.com/docs/atlas/atlas-search/vector-search/) for details on creating vector indexes.
+
 ## Run
 ```bash
 npm install
